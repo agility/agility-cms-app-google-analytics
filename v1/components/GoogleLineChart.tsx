@@ -2,6 +2,7 @@ import { CHART_DURATIONS } from "@/constants"
 import React, { useEffect } from "react"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts"
 import { Duration } from "luxon"
+import type { ChartColours } from "@/lib/chartColours"
 
 type MetricHeader = {
 	name: string
@@ -29,6 +30,7 @@ interface Props {
 	isPageViewSelected: boolean,
 	isPageDurationViewSelected: boolean,
 	duration: string
+	colours: ChartColours
 }
 
 function formatDate(dateString: string) {
@@ -60,7 +62,7 @@ function formatMonth(monthString: string): string | null {
 	return abbreviation || null;
   }
 
-const LineChartComponent: React.FC<Props> = ({ reportData, isNewUserViewSelected, isActiveUserViewSelected, isPageViewSelected, isPageDurationViewSelected, duration }) => {
+const LineChartComponent: React.FC<Props> = ({ reportData, isNewUserViewSelected, isActiveUserViewSelected, isPageViewSelected, isPageDurationViewSelected, duration, colours }) => {
 	const [isVisible, setIsVisible] = React.useState(false)
 
 	const data = reportData?.rows ? reportData?.rows?.map((row) => {
@@ -103,14 +105,18 @@ const LineChartComponent: React.FC<Props> = ({ reportData, isNewUserViewSelected
 	return (
 		<ResponsiveContainer width={"96%"} height={360} className={`transition-opacity duration-650 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
 			<LineChart data={data}>
-				<XAxis dataKey="date" tickSize={0} tickMargin={16} />
-				<YAxis axisLine={{ stroke: "transparent" }} tickSize={0} tickMargin={16} />
-				<CartesianGrid horizontal vertical={false} stroke="#eee" />
-				<Tooltip formatter={formatTooltip} labelStyle={{ fontSize: 18, fontWeight:'bold' }}  />
-				{isActiveUserViewSelected ? <Line type="linear" dataKey="users" stroke="#4600AA" dot={false} strokeWidth={3} /> : null}
-				{isNewUserViewSelected ? <Line type="linear" dataKey="newUsers" stroke="#691AD8" dot={false} strokeWidth={3} /> : null}
-				{isPageViewSelected ? <Line type="linear" dataKey="pageViews" stroke="#BC99EE" dot={false} strokeWidth={3} /> : null}q
-				{isPageDurationViewSelected ? <Line type="linear" dataKey="avgSessionDuration" stroke="#111827" dot={false} strokeWidth={3} /> : null}
+				<XAxis dataKey="date" tickSize={0} tickMargin={16} tick={{ fill: colours.axis }} axisLine={{ stroke: colours.grid }} />
+				<YAxis axisLine={{ stroke: "transparent" }} tickSize={0} tickMargin={16} tick={{ fill: colours.axis }} />
+				<CartesianGrid horizontal vertical={false} stroke={colours.grid} />
+				<Tooltip
+					formatter={formatTooltip}
+					labelStyle={{ fontSize: 18, fontWeight: "bold", color: colours.tooltip.text }}
+					contentStyle={{ background: colours.tooltip.background, borderColor: colours.tooltip.border, color: colours.tooltip.text }}
+				/>
+				{isActiveUserViewSelected ? <Line type="linear" dataKey="users" stroke={colours.metric.users} dot={false} strokeWidth={3} /> : null}
+				{isNewUserViewSelected ? <Line type="linear" dataKey="newUsers" stroke={colours.metric.newUsers} dot={false} strokeWidth={3} /> : null}
+				{isPageViewSelected ? <Line type="linear" dataKey="pageViews" stroke={colours.metric.pageViews} dot={false} strokeWidth={3} /> : null}
+				{isPageDurationViewSelected ? <Line type="linear" dataKey="avgSessionDuration" stroke={colours.metric.avgSessionDuration} dot={false} strokeWidth={3} /> : null}
 			</LineChart>
 		</ResponsiveContainer>
 	)

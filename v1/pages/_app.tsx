@@ -1,5 +1,5 @@
 import '@/styles/globals.css'
-import "@agility/plenum-ui/lib/tailwind.css"
+import "@agility/plenum-ui/dist/tailwind.css"
 import { Mulish } from "next/font/google"
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
