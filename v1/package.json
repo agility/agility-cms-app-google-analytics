@@ -12,7 +12,7 @@
   "dependencies": {
     "@agility/app-sdk": "2.6.0",
     "@agility/management-sdk": "^0.1.13",
-    "@agility/plenum-ui": "2.8.1",
+    "@agility/plenum-ui": "2.8.2",
     "@analytics/google-analytics": "^1.0.5",
     "@floating-ui/react": "^0.25.0",
     "@headlessui/react": "^2.1.0",
