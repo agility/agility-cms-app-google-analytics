@@ -5,24 +5,11 @@ interface IGoogleAnalyticsPanel {
 	dataDisplay?: string
 	isSelected?: boolean
 	setSelected: (value: boolean) => void
+	/** The metric's colour, from chartColours (it used to come from the title, which never matched). */
+	color: string
 }
 
-const panelInfoColor = (title: string | undefined) => {
-	switch (title) {
-		case "Users":
-			return "#4600AA"
-		case "New users":
-			return "#691AD8"
-		case "Page views":
-			return "#BC99EE"
-		case "Avg. engagement time":
-			return "#111827"
-	}
-
-	return "#4600AA"
-}
-
-const GoogleAnalyticsPanel: React.FC<IGoogleAnalyticsPanel> = ({ title, dataDisplay, isSelected, setSelected }) => {
+const GoogleAnalyticsPanel: React.FC<IGoogleAnalyticsPanel> = ({ title, dataDisplay, isSelected, setSelected, color }) => {
 	const [isHovering, setIsHovering] = React.useState(false)
 
 	const handleMouseEnter = () => {
@@ -37,7 +24,7 @@ const GoogleAnalyticsPanel: React.FC<IGoogleAnalyticsPanel> = ({ title, dataDisp
 		if (isSelected) {
 			return (
 				<div
-					style={{ backgroundColor: panelInfoColor(title) }}
+					style={{ backgroundColor: color }}
 					className="h-1 w-full transition duration-300 ease-in-out"
 				/>
 			)
@@ -56,8 +43,8 @@ const GoogleAnalyticsPanel: React.FC<IGoogleAnalyticsPanel> = ({ title, dataDisp
 			className="w-64 cursor-pointer bg-white"
 		>
 			<div className="p-4">
-				<h1 className="text-lh text-dashboard-title">{title}</h1>
-				<h1 className="pt-2 text-2xl" style={{ color: panelInfoColor(title) }}>
+				<h1 className="text-lh text-gray-900">{title}</h1>
+				<h1 className="pt-2 text-2xl" style={{ color }}>
 					{dataDisplay}
 				</h1>
 			</div>

@@ -6,6 +6,7 @@ import numeral from "numeral"
 import { Report } from "../components/GoogleLineChart"
 import DurationPicker from "../components/DurationPicker"
 import Loader from "@/components/Loader"
+import { chartColours, type ChartColours, type Metric } from "@/lib/chartColours"
 import { LineChart, Line, ResponsiveContainer } from "recharts"
 
 import { CHART_DURATIONS } from "@/constants"
@@ -69,13 +70,6 @@ function getPathFromUrl(url: string | null): string {
 	}
 }
 
-const metricColors: { [key: string]: string } = {
-	users: "#4600AA",
-	newUsers: "#691AD8",
-	pageViews: "#BC99EE",
-	avgSessionDuration: "#111827",
-	bounceRate: "#DB2777"
-}
 
 type MetricCompare = { current: number; previous: number }
 type SourceRow = { channel: string; views: number }
@@ -99,27 +93,28 @@ function getMetricSeries(report: Report | null, index: number): { v: number }[] 
 interface StatTileProps {
 	title: string
 	dataDisplay: string
-	metricKey: keyof typeof metricColors
+	metricKey: Metric
+	colours: ChartColours
 	series: { v: number }[]
 	delta?: number | null
 	/** For metrics where a decrease is good (e.g. bounce rate), flip the delta color. */
 	invertDelta?: boolean
 }
 
-function StatTile({ title, dataDisplay, metricKey, series, delta, invertDelta }: StatTileProps) {
-	const color = metricColors[metricKey]
+function StatTile({ title, dataDisplay, metricKey, colours, series, delta, invertDelta }: StatTileProps) {
+	const color = colours.metric[metricKey]
 	const hasDelta = delta !== null && delta !== undefined && isFinite(delta)
 	const up = hasDelta && (delta as number) >= 0
 	const isGood = hasDelta ? (invertDelta ? !up : up) : false
 	return (
 		<div className="flex flex-col rounded-md border border-gray-200 bg-white p-3">
-			<span className="text-xs text-dashboard-title">{title}</span>
+			<span className="text-xs text-gray-900">{title}</span>
 			<div className="flex items-baseline justify-between gap-1">
 				<span className="pt-1 text-xl" style={{ color }}>
 					{dataDisplay}
 				</span>
 				{hasDelta ? (
-					<span className="text-xs font-medium" style={{ color: isGood ? "#059669" : "#dc2626" }}>
+					<span className="text-xs font-medium" style={{ color: isGood ? colours.up : colours.down }}>
 						{up ? "▲" : "▼"} {Math.abs(Math.round(delta as number))}%
 					</span>
 				) : null}
@@ -145,7 +140,8 @@ function StatTile({ title, dataDisplay, metricKey, series, delta, invertDelta }:
 }
 
 export default function PageSidebar() {
-	const { appInstallContext, initializing, instance } = useAgilityAppSDK()
+	const { appInstallContext, initializing, instance, theme } = useAgilityAppSDK()
+	const colours = chartColours(theme)
 
 	// The SDK hook never exposes `pageItem`, but the host sends it in the
 	// `initialize` response (arg.pageItem). We capture it ourselves below.
@@ -332,6 +328,7 @@ export default function PageSidebar() {
 					<StatTile
 						title="Active Users"
 						dataDisplay={cumulativeActiveUsers}
+						colours={colours}
 						metricKey="users"
 						series={getMetricSeries(reportData, 0)}
 						delta={pctChange(compare.activeUsers?.current, compare.activeUsers?.previous)}
@@ -339,6 +336,7 @@ export default function PageSidebar() {
 					<StatTile
 						title="New Users"
 						dataDisplay={cumulativeNewUsers}
+						colours={colours}
 						metricKey="newUsers"
 						series={getMetricSeries(reportData, 1)}
 						delta={pctChange(compare.newUsers?.current, compare.newUsers?.previous)}
@@ -346,6 +344,7 @@ export default function PageSidebar() {
 					<StatTile
 						title="Page Views"
 						dataDisplay={cumulativePageviews}
+						colours={colours}
 						metricKey="pageViews"
 						series={getMetricSeries(reportData, 2)}
 						delta={pctChange(compare.screenPageViews?.current, compare.screenPageViews?.previous)}
@@ -353,6 +352,7 @@ export default function PageSidebar() {
 					<StatTile
 						title="Avg. Engagement Time"
 						dataDisplay={cumulativeSessionDuration}
+						colours={colours}
 						metricKey="avgSessionDuration"
 						series={getMetricSeries(reportData, 3)}
 						delta={pctChange(compare.userEngagementDuration?.current, compare.userEngagementDuration?.previous)}
@@ -360,6 +360,7 @@ export default function PageSidebar() {
 					<StatTile
 						title="Bounce Rate"
 						dataDisplay={`${bouncePct}%`}
+						colours={colours}
 						metricKey="bounceRate"
 						series={getMetricSeries(reportData, 4)}
 						delta={pctChange(compare.bounceRate?.current, compare.bounceRate?.previous)}
@@ -369,7 +370,7 @@ export default function PageSidebar() {
 
 				{sources.length > 0 ? (
 					<div className="mt-4">
-						<span className="text-xs font-medium text-dashboard-title">Top sources</span>
+						<span className="text-xs font-medium text-gray-900">Top sources</span>
 						<div className="mt-2 flex flex-col gap-1">
 							{sources.map((s) => (
 								<div key={s.channel} className="flex items-center gap-2 text-xs">
@@ -379,7 +380,7 @@ export default function PageSidebar() {
 									<div className="h-2 flex-1 rounded bg-gray-100">
 										<div
 											className="h-2 rounded"
-											style={{ width: `${(s.views / maxViews) * 100}%`, backgroundColor: "#691AD8" }}
+											style={{ width: `${(s.views / maxViews) * 100}%`, backgroundColor: colours.metric.newUsers }}
 										/>
 									</div>
 									<span className="w-10 shrink-0 text-right text-gray-500">{numeral(s.views).format("0a")}</span>
@@ -391,7 +392,7 @@ export default function PageSidebar() {
 
 				{profileId ? (
 					<a
-						className="mt-4 inline-block text-xs font-medium text-agility-purple hover:underline"
+						className="mt-4 inline-block text-xs font-medium text-primary-600 hover:underline"
 						href={`https://analytics.google.com/analytics/web/#/p${profileId}/reports/intelligenthome`}
 						target="_blank"
 						rel="noopener noreferrer"

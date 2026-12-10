@@ -60,7 +60,7 @@ export default function ComboBox({ items, itemLabelKey, itemIdKey, selectedItem,
                     key={item[itemIdKey]}
                     className={({ active }) =>
                       `relative cursor-default select-none py-2 pl-10 pr-4 ${
-                        active ? 'bg-purple-500 text-white' : 'text-gray-900'
+                        active ? 'bg-primary-600 text-white' : 'text-gray-900'
                       }`
                     }
                     value={item}

@@ -11,6 +11,7 @@ import { IOAuthToken } from "./install"
 
 import numeral from "numeral"
 import Loader from "@/components/Loader"
+import { chartColours } from "@/lib/chartColours"
 import { Duration } from "luxon"
 
 
@@ -55,7 +56,8 @@ function getCumulativeSessionDuration(report: Report, duration: string) {
 }
 
 export default function HomeDashboard() {
-	const { appInstallContext, initializing } = useAgilityAppSDK()
+	const { appInstallContext, initializing, theme } = useAgilityAppSDK()
+	const colours = chartColours(theme)
 
 	const [duration, setDuration] = useState(CHART_DURATIONS["30daysAgo"])
 	const [reportData, setReportData] = useState<Report | null>(null)
@@ -171,6 +173,7 @@ export default function HomeDashboard() {
 					isPageViewSelected={isPageViewSelected}
 					isPageDurationViewSelected={isPageDurationViewSelected}
 					duration={duration}
+					colours={colours}
 				/>
 			)
 		} else {
@@ -206,24 +209,28 @@ export default function HomeDashboard() {
 					dataDisplay={`${cumulativeActiveUsers}`}
 					isSelected={isActiveUserViewSelected}
 					setSelected={setIsActiveUserViewSelected}
+					color={colours.metric.users}
 				/>
 				<GoogleAnalyticsPanel
 					title={"New Users"}
 					dataDisplay={`${cumulativeNewUsers}`}
 					isSelected={isNewUserViewSelected}
 					setSelected={setIsNewUserViewSelected}
+					color={colours.metric.newUsers}
 				/>
 				<GoogleAnalyticsPanel
 					title={"Page Views"}
 					dataDisplay={`${cumulativePageviews}`}
 					isSelected={isPageViewSelected}
 					setSelected={setIsPageViewSelected}
+					color={colours.metric.pageViews}
 				/>
 				<GoogleAnalyticsPanel
 					title={"Avg. Engagement Time"}
 					dataDisplay={cumulativeSessionDuration}
 					isSelected={isPageDurationViewSelected}
 					setSelected={setIsPageDurationViewSelected}
+					color={colours.metric.avgSessionDuration}
 				/>
 			</div>
 

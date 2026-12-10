@@ -1,5 +1,4 @@
-import { Dropdown, ItemProp } from "@agility/plenum-ui"
-import { BsChevronDown } from "react-icons/bs"
+import { Dropdown, IItemProp } from "@agility/plenum-ui"
 import { CHART_DURATIONS } from "@/constants"
 
 interface Props {
@@ -21,18 +20,18 @@ function getDurationLabel(duration: string) {
 }
 
 export default function DurationPicker({ onChange, currentDuration }: Props) {
-	const durations: ItemProp[][] = [
-		[{ label: "7 days ago", onClick: () => onChange(CHART_DURATIONS["7daysAgo"]) }],
-		[{ label: "1 month ago", onClick: () => onChange(CHART_DURATIONS["30daysAgo"]) }],
-		[{ label: "1 year ago", onClick: () => onChange(CHART_DURATIONS["365daysAgo"]) }]
+	const durations: IItemProp[][] = [
+		[{ key: "7", label: "7 days ago", onClick: () => onChange(CHART_DURATIONS["7daysAgo"]) }],
+		[{ key: "30", label: "1 month ago", onClick: () => onChange(CHART_DURATIONS["30daysAgo"]) }],
+		[{ key: "365", label: "1 year ago", onClick: () => onChange(CHART_DURATIONS["365daysAgo"]) }]
 	]
 	//lang selection
 	return (
 			<Dropdown
-				itemsClassName="!w-auto"
+				id="ga-duration"
+				itemsClassname="!w-auto"
 				label={getDurationLabel(currentDuration)}
 				items={durations}
-				IconElement={() => <BsChevronDown className="ml-2" />}
 			/>
 	)
 }
